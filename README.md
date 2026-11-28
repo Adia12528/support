@@ -4,17 +4,33 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 
 ## Features
 
-- Shared multiplayer world with up to 16 players by default
-- Proximity chat and optional global chat
-- Ride-along seats for cars and aircraft
-- Shared dropped vehicles and parked vehicles
-- WebRTC voice chat with optional TURN fallback
+- Local and shared multiplayer play in the browser
+- Shared world with up to 16 players by default
+- Cars, aircraft, boats, bicycles and other drivable vehicles
+- Ride-along seats for vehicles
+- Shared dropped vehicles and parked-vehicle state
+- Proximity chat, optional global chat and WebRTC voice chat
+- Optional TURN fallback for strict networks
 - Dynamic game time and streamed ambient traffic and pedestrians
-- Local play and online play in the browser
+- Character customization, jobs, interactable world objects and a map
+- Touch controls and keyboard/mouse controls
 
 ## Play
 
 [Play Sunport on Render](https://support-d5wj.onrender.com)
+
+## Controls
+
+| Action | Keyboard/mouse | Touch |
+| --- | --- | --- |
+| Move | `W` / `A` / `S` / `D` | Left side |
+| Look | Drag mouse | Right side |
+| Interact | `E` | On-screen controls |
+| Jump / handbrake | `Space` | On-screen controls |
+| Run / boost | `Shift` | On-screen controls |
+| Punch / fire | `F` | On-screen controls |
+| Map | `M` | On-screen controls |
+| Camera | `V` | On-screen controls |
 
 ## Run locally
 
@@ -22,11 +38,33 @@ Requirements: Node.js 18 or newer.
 
 ```powershell
 cd server
-npm install
+npm ci
 npm start
 ```
 
 Open `http://localhost:3000`. Check `http://localhost:3000/health` for server status.
+
+### Project layout
+
+```text
+server/
+  server.js          Node.js HTTP and WebSocket server
+  package.json       Server dependencies and start script
+  package-lock.json  Locked Node.js dependencies
+  public/
+    index.html       Sunport browser game
+render.yaml          Render Blueprint for the repository root
+server/render.yaml   Render Blueprint for deployments rooted at server/
+.gitignore           Ignores server/node_modules/
+```
+
+The browser game connects to the WebSocket endpoint at `/ws`. The server also exposes:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/` | Serves `server/public/index.html` |
+| `/health` | Returns server health and the current player count as JSON |
+| `/ws` | Multiplayer state, chat, seats, vehicle updates and WebRTC signalling |
 
 ### Environment variables
 
@@ -48,7 +86,7 @@ Render deploys this service from GitHub; you do not upload the ZIP or files dire
 4. Select the repository and configure:
    - **Runtime:** Node
    - **Root Directory:** `server`
-   - **Build Command:** `npm install`
+   - **Build Command:** `npm ci`
    - **Start Command:** `npm start`
    - **Instance Type:** Free
 5. In **Advanced**, set the health check path to `/health`. Set `MAX_PLAYERS` to `16` if it is not already configured.
