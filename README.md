@@ -1,10 +1,42 @@
 # Sunport
 
-Sunport is a multiplayer game served by a Node.js server. The server hosts the game files in `public/` and relays multiplayer state and WebRTC voice signalling.
+Sunport is a browser-based open-world multiplayer sandbox. The Node.js server hosts the game in `server/public/`, relays player state and chat over WebSockets, and provides WebRTC signalling for peer-to-peer voice chat.
+
+## Features
+
+- Shared multiplayer world with up to 16 players by default
+- Proximity chat and optional global chat
+- Ride-along seats for cars and aircraft
+- Shared dropped vehicles and parked vehicles
+- WebRTC voice chat with optional TURN fallback
+- Dynamic game time and streamed ambient traffic and pedestrians
+- Local play and online play in the browser
 
 ## Play
 
 [Play Sunport on Render](https://support-d5wj.onrender.com)
+
+## Run locally
+
+Requirements: Node.js 18 or newer.
+
+```powershell
+cd server
+npm install
+npm start
+```
+
+Open `http://localhost:3000`. Check `http://localhost:3000/health` for server status.
+
+### Environment variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP and WebSocket server port |
+| `MAX_PLAYERS` | `16` | Maximum simultaneous players |
+| `TURN_URL` | — | TURN relay URL for strict networks |
+| `TURN_USER` | — | TURN relay username |
+| `TURN_PASS` | — | TURN relay credential |
 
 ## Deploy to Render
 

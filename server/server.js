@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL, username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' });
 // seats per vehicle type (must match src/seats.js)
-const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2 };
+const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, wagon: 4, minivan: 6, hotrod: 2, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2, plane: 4, jet: 2, biplane: 2, heli: 4, airliner: 40 };
 const CHAT_RANGE = 90, T0 = Date.now();
 const hoursNow = () => (9.7 + (Date.now() - T0) / 1000 / 100) % 24; // 1 game hour = 100 s, same as the client
 
@@ -37,6 +37,7 @@ const bcast = (o, except) => { const s = JSON.stringify(o); for (const p of play
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
 
+function hostKey(h) { const s = h.s; if (!s) return ''; if (s.m === 'c' && s.vt) return s.vt; if (s.m === 'a' && s.at) return s.at; return ''; }
 function unseat(p, notify = true) {
   if (!p.ride) return; const host = players.get(p.ride.host); p.ride = null;
   if (notify) bcast({ t: 'seat', id: p.id, host: 0, seat: 0 });
@@ -46,7 +47,7 @@ function ejectPassengers(h) { for (const q of players.values()) if (q.ride && q.
 wss.on('connection', (ws) => {
   if (players.size >= MAX) { ws.send(JSON.stringify({ t: 'err', m: 'Server is full (' + MAX + ' players). Try again in a moment.' })); ws.close(); return; }
   const p = { id: nextId++, ws, name: 'Player', look: null, s: null, ride: null, joined: false, lastChat: 0, alive: true, hostVeh: '' };
-  ws.on('pong', () => { p.alive = true; });
+  ws.on('pong', () => { p.alive = true; }); try { ws._socket.setNoDelay(true); } catch { /* ignore */ }
   ws.on('message', (raw) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     switch (m.t) {
@@ -56,10 +57,10 @@ wss.on('connection', (ws) => {
         bcast({ t: 'join', id: p.id, name: p.name, look: p.look }, p); break;
       }
       case 's': { // state: x,y,z,yaw,m(ode),sp, sw(im), g(round), vy, ch(ute), vt(vehicle type), vc(colour), pi(tch), ro(ll), st(eer), vf(wheel speed), lk(look yaw)
-        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au) };
-        if (p.ride) { const h = players.get(p.ride.host); if (!h || !h.s || h.s.m !== 'c' || !h.s.vt) unseat(p); }
-        if (p.s.m !== 'c') ejectPassengers(p); else if (p.hostVeh && p.hostVeh !== p.s.vt) ejectPassengers(p);
-        p.hostVeh = p.s.m === 'c' ? p.s.vt : '';
+        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0 };
+        if (p.ride) { const h = players.get(p.ride.host); if (!h || !h.s || !hostKey(h)) unseat(p); }
+        if (!hostKey(p)) ejectPassengers(p); else if (p.hostVeh && p.hostVeh !== hostKey(p)) ejectPassengers(p);
+        p.hostVeh = hostKey(p) || '';
         bcast({ t: 's', id: p.id, s: p.s }, p); break;
       }
       case 'look': { if (!p.joined) return; p.look = m.look && typeof m.look === 'object' ? m.look : p.look; bcast({ t: 'look', id: p.id, look: p.look }, p); break; }
@@ -71,9 +72,9 @@ wss.on('connection', (ws) => {
       }
       case 'emote': { if (!p.joined) return; bcast({ t: 'emote', id: p.id, e: clean(m.e, 12) }, p); break; }
       case 'board': {
-        if (!p.joined) return; const h = players.get(+m.host); if (!h || h === p || !h.s || h.s.m !== 'c') { send(p, { t: 'denied', m: 'That vehicle is not available.' }); return; }
+        if (!p.joined) return; const h = players.get(+m.host); if (!h || h === p || !h.s || !hostKey(h)) { send(p, { t: 'denied', m: 'That vehicle is not available.' }); return; }
         if (p.s && h.s && Math.hypot(p.s.x - h.s.x, p.s.z - h.s.z) > 14) { send(p, { t: 'denied', m: 'Too far from the vehicle.' }); return; }
-        const cap = SEATS[h.s.vt] || 2, taken = new Set([...players.values()].filter((q) => q.ride && q.ride.host === h.id).map((q) => q.ride.seat)); unseat(p, false);
+        const cap = SEATS[hostKey(h)] || 2, taken = new Set([...players.values()].filter((q) => q.ride && q.ride.host === h.id).map((q) => q.ride.seat)); unseat(p, false);
         let seat = -1; const want = +m.seat; if (want > 0 && want < cap && !taken.has(want)) seat = want; else for (let i = 1; i < cap; i++) if (!taken.has(i)) { seat = i; break; }
         if (seat < 0) { send(p, { t: 'denied', m: 'No free seats.' }); return; }
         p.ride = { host: h.id, seat }; bcast({ t: 'seat', id: p.id, host: h.id, seat }); break;
@@ -85,7 +86,7 @@ wss.on('connection', (ws) => {
       }
       case 'tr': { if (p.joined) bcast({ t: 'tr', d: m.d }, p); break; }
       case 'drop': { // a player left a vehicle behind: everyone keeps seeing it
-        if (!p.joined) return; const u = clean(m.u, 24), d = { t: 'drop', u, vt: clean(m.vt, 12), x: num(m.x), y: num(m.y), z: num(m.z), yaw: num(m.yaw), vc: num(m.vc), hp: num(m.hp) };
+        if (!p.joined) return; const u = clean(m.u, 24), d = { t: 'drop', u, vt: clean(m.vt, 12), x: num(m.x), y: num(m.y), z: num(m.z), yaw: num(m.yaw), vc: num(m.vc), hp: num(m.hp), dd: m.dd ? 1 : 0 };
         if (!u || !d.vt) return; drops.set(u, d); while (drops.size > 60) { const k = drops.keys().next().value; drops.delete(k); bcast({ t: 'pick', u: k }); } bcast(d, p); break;
       }
       case 'pick': { if (!p.joined) return; const u = clean(m.u, 24); if (drops.delete(u)) bcast({ t: 'pick', u }, p); else bcast({ t: 'pick', u }, p); break; }
