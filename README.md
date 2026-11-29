@@ -7,6 +7,7 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 - Local and shared multiplayer play in the browser
 - Shared world with up to 16 players by default
 - Cars, aircraft, boats, bicycles and other drivable vehicles
+- Expanded aircraft roster, including bush, racing, aerobatic and touring aircraft
 - Ride-along seats for vehicles
 - Shared dropped vehicles and parked-vehicle state
 - Proximity chat, optional global chat and WebRTC voice chat
@@ -68,6 +69,8 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | `/health` | Returns server health and the current player count as JSON |
 | `/ws` | Multiplayer state, chat, seats, weapons, vehicle updates and WebRTC signalling |
 
+The WebSocket protocol keeps one shared in-memory world. Vehicle drops, parked vehicles and the connected-player state are recreated as players join or leave.
+
 ### Environment variables
 
 | Variable | Default | Description |
@@ -95,7 +98,7 @@ Render deploys this service from GitHub; you do not upload the ZIP or files dire
 6. Click **Create Web Service** and wait for the service status to become **Live**.
 7. Open the `https://<your-service>.onrender.com` URL shown in Render. Visit `/health` on that URL to check the server; it should return JSON with `"ok": true`.
 
-This must be a **Web Service**, not a Static Site: the Node.js server handles multiplayer connections over WebSockets. The included `render.yaml` already defines the service settings and `MAX_PLAYERS`, so you can also deploy it through Render's **Blueprint** flow.
+This must be a **Web Service**, not a Static Site: the Node.js server handles multiplayer connections over WebSockets. Both `render.yaml` files already define the service settings and `MAX_PLAYERS`, so you can also deploy the repository through Render's **Blueprint** flow. Use the root `render.yaml` for repository-root Blueprint setup or `server/render.yaml` when the server directory is being used as the Blueprint context.
 
 ### Optional: TURN relay for voice
 
