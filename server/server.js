@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL, username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' });
 // seats per vehicle type (must match src/seats.js)
-const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, wagon: 4, minivan: 6, hotrod: 2, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2, plane: 4, jet: 2, biplane: 2, heli: 4, airliner: 40 };
+const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, wagon: 4, minivan: 6, hotrod: 2, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2, plane: 4, jet: 2, biplane: 2, heli: 4, airliner: 40, twinprop: 2, trainer: 2, twinjet: 2, bizjet: 2 };
 const CHAT_RANGE = 90, T0 = Date.now();
 const hoursNow = () => (9.7 + (Date.now() - T0) / 1000 / 100) % 24; // 1 game hour = 100 s, same as the client
 
@@ -56,8 +56,8 @@ wss.on('connection', (ws) => {
         send(p, { t: 'welcome', id: p.id, ice: ICE, time: hoursNow(), drops: [...drops.values()], taken: [...taken], players: [...players.values()].filter((q) => q !== p).map((q) => ({ id: q.id, name: q.name, look: q.look, s: q.s, host: q.ride ? q.ride.host : 0, seat: q.ride ? q.ride.seat : 0 })) });
         bcast({ t: 'join', id: p.id, name: p.name, look: p.look }, p); break;
       }
-      case 's': { // state: x,y,z,yaw,m(ode),sp, sw(im), g(round), vy, ch(ute), vt(vehicle type), vc(colour), pi(tch), ro(ll), st(eer), vf(wheel speed), lk(look yaw)
-        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), gn: Math.max(0, Math.min(4, num(s.gn, 0) | 0)), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0 };
+      case 's': { // state: x,y,z,yaw,m(ode),sp, sw(im), g(round), vy, ch(ute), vt(vehicle type), vc(colour), pi(tch), ro(ll), st(eer), vf(wheel speed), lk(look yaw), bo(ost), th(rottle), ab(afterburner), si(ren), pu(nch), re(coil)
+        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), gn: Math.max(0, Math.min(4, num(s.gn, 0) | 0)), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0, bo: s.bo ? 1 : 0, th: num(s.th), ab: s.ab ? 1 : 0, si: s.si ? 1 : 0, pu: s.pu ? 1 : 0, re: s.re ? 1 : 0 };
         if (p.ride) { const h = players.get(p.ride.host); if (!h || !h.s || !hostKey(h)) unseat(p); }
         if (!hostKey(p)) ejectPassengers(p); else if (p.hostVeh && p.hostVeh !== hostKey(p)) ejectPassengers(p);
         p.hostVeh = hostKey(p) || '';
@@ -73,7 +73,7 @@ wss.on('connection', (ws) => {
       case 'emote': { if (!p.joined) return; bcast({ t: 'emote', id: p.id, e: clean(m.e, 12) }, p); break; }
       case 'board': {
         if (!p.joined) return; const h = players.get(+m.host); if (!h || h === p || !h.s || !hostKey(h)) { send(p, { t: 'denied', m: 'That vehicle is not available.' }); return; }
-        if (p.s && h.s && Math.hypot(p.s.x - h.s.x, p.s.z - h.s.z) > 14) { send(p, { t: 'denied', m: 'Too far from the vehicle.' }); return; }
+        if (p.s && h.s && Math.hypot(p.s.x - h.s.x, p.s.z - h.s.z) > 20) { send(p, { t: 'denied', m: 'Too far from the vehicle.' }); return; }
         const cap = SEATS[hostKey(h)] || 2, taken = new Set([...players.values()].filter((q) => q.ride && q.ride.host === h.id).map((q) => q.ride.seat)); unseat(p, false);
         let seat = -1; const want = +m.seat; if (want > 0 && want < cap && !taken.has(want)) seat = want; else for (let i = 1; i < cap; i++) if (!taken.has(i)) { seat = i; break; }
         if (seat < 0) { send(p, { t: 'denied', m: 'No free seats.' }); return; }
