@@ -57,7 +57,7 @@ wss.on('connection', (ws) => {
         bcast({ t: 'join', id: p.id, name: p.name, look: p.look }, p); break;
       }
       case 's': { // state: x,y,z,yaw,m(ode),sp, sw(im), g(round), vy, ch(ute), vt(vehicle type), vc(colour), pi(tch), ro(ll), st(eer), vf(wheel speed), lk(look yaw)
-        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0 };
+        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), gn: Math.max(0, Math.min(4, num(s.gn, 0) | 0)), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0 };
         if (p.ride) { const h = players.get(p.ride.host); if (!h || !h.s || !hostKey(h)) unseat(p); }
         if (!hostKey(p)) ejectPassengers(p); else if (p.hostVeh && p.hostVeh !== hostKey(p)) ejectPassengers(p);
         p.hostVeh = hostKey(p) || '';
@@ -90,6 +90,8 @@ wss.on('connection', (ws) => {
         if (!u || !d.vt) return; drops.set(u, d); while (drops.size > 60) { const k = drops.keys().next().value; drops.delete(k); bcast({ t: 'pick', u: k }); } bcast(d, p); break;
       }
       case 'pick': { if (!p.joined) return; const u = clean(m.u, 24); if (drops.delete(u)) bcast({ t: 'pick', u }, p); else bcast({ t: 'pick', u }, p); break; }
+      case 'sh': { if (!p.joined || !Array.isArray(m.a)) return; bcast({ t: 'sh', a: m.a.slice(0, 6).map(num) }, p); break; }
+      case 'boom': { if (!p.joined) return; bcast({ t: 'boom', x: num(m.x), y: num(m.y), z: num(m.z), vt: clean(m.vt, 12) }, p); break; }
       case 'park': { if (!p.joined) return; const k = Math.floor(num(m.k, -1)); if (k >= 0 && k < 5000) { taken.add(k); bcast({ t: 'park', k }, p); } break; }
       case 'sig': { const q = players.get(+m.to); if (q && p.joined) send(q, { t: 'sig', from: p.id, d: m.d }); break; }
       case 'ping': send(p, { t: 'pong', c: m.c }); break;

@@ -10,6 +10,7 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 - Ride-along seats for vehicles
 - Shared dropped vehicles and parked-vehicle state
 - Proximity chat, optional global chat and WebRTC voice chat
+- Foot weapons, ammunition, shared shots and explosions
 - Optional TURN fallback for strict networks
 - Dynamic game time and streamed ambient traffic and pedestrians
 - Character customization, jobs, interactable world objects and a map
@@ -29,6 +30,7 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 | Jump / handbrake | `Space` | On-screen controls |
 | Run / boost | `Shift` | On-screen controls |
 | Punch / fire | `F` | On-screen controls |
+| Switch weapon | Mouse wheel | GUN button |
 | Map | `M` | On-screen controls |
 | Camera | `V` | On-screen controls |
 
@@ -64,7 +66,7 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | --- | --- |
 | `/` | Serves `server/public/index.html` |
 | `/health` | Returns server health and the current player count as JSON |
-| `/ws` | Multiplayer state, chat, seats, vehicle updates and WebRTC signalling |
+| `/ws` | Multiplayer state, chat, seats, weapons, vehicle updates and WebRTC signalling |
 
 ### Environment variables
 
