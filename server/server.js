@@ -5,6 +5,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
+import crypto from 'node:crypto';
 import { WebSocketServer } from 'ws';
 
 const PORT = +process.env.PORT || 3000, MAX = +process.env.MAX_PLAYERS || 16;
@@ -22,11 +24,27 @@ const server = http.createServer((req, res) => {
   if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, players: players.size })); return; }
   const f = path.join(ROOT, u === '/' ? 'index.html' : path.normalize(u).replace(/^(\.\.[/\\])+/, ''));
   if (!f.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
-  fs.readFile(f, (err, data) => {
-    if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found. Put the built game at server/public/index.html'); return; }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); res.end(data);
-  });
+  serve(f, req, res);
 });
+
+// small in-memory cache: each file is read once and kept as raw + gzip + brotli, so phones on slow networks download ~4x less
+const cache = new Map();
+function load(f) {
+  let e = cache.get(f);
+  if (e && e.m === fs.statSync(f).mtimeMs) return e;
+  const raw = fs.readFileSync(f), m = fs.statSync(f).mtimeMs, text = /\.(html|js|css|json)$/.test(f);
+  e = { m, raw, tag: '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 20) + '"', gz: text ? zlib.gzipSync(raw, { level: 9 }) : null, br: text ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }) : null };
+  cache.set(f, e); return e;
+}
+function serve(f, req, res) {
+  let e; try { e = load(f); } catch { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found. Put the built game at server/public/index.html'); return; }
+  const h = { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache', etag: e.tag, vary: 'accept-encoding' };
+  if (req.headers['if-none-match'] === e.tag) { res.writeHead(304, h); res.end(); return; }
+  const ae = String(req.headers['accept-encoding'] || '');
+  let body = e.raw;
+  if (e.br && /\bbr\b/.test(ae)) { h['content-encoding'] = 'br'; body = e.br; } else if (e.gz && /\bgzip\b/.test(ae)) { h['content-encoding'] = 'gzip'; body = e.gz; }
+  h['content-length'] = body.length; res.writeHead(200, h); res.end(body);
+}
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 const players = new Map(); let nextId = 1;
