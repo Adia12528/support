@@ -38,7 +38,6 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 | Switch weapon | Mouse wheel | GUN button |
 | Map | `M` | On-screen controls |
 | Camera | `V` | On-screen controls |
-| Aim | Right mouse or configured key | AIM button |
 
 ## Run locally
 
