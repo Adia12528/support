@@ -1,6 +1,6 @@
 # Sunport
 
-Sunport is a browser-based open-world multiplayer sandbox. The Node.js server hosts the game in `server/public/`, relays player state and chat over WebSockets, and provides WebRTC signalling for peer-to-peer voice chat.
+Sunport is the server for the browser-based **Open World** sandbox. The Node.js server hosts the game in `server/public/`, relays player state and chat over WebSockets, and provides WebRTC signalling for peer-to-peer voice chat.
 
 ## Features
 
@@ -17,7 +17,9 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 - Dynamic game time and streamed ambient traffic and pedestrians
 - Character customization, jobs, interactable world objects and a map
 - Touch controls and keyboard/mouse controls
-- Compressed static-file delivery with ETag and 304 cache revalidation
+- Customisable touch controls, including left-handed layout and movable control sections
+- Run-lock, aim reticle and ADS-style aiming on compatible mobile controls
+- Adjustable minimap size and narrower vehicle steering controls
 
 ## Play
 
@@ -36,6 +38,7 @@ Sunport is a browser-based open-world multiplayer sandbox. The Node.js server ho
 | Switch weapon | Mouse wheel | GUN button |
 | Map | `M` | On-screen controls |
 | Camera | `V` | On-screen controls |
+| Aim | Right mouse or configured key | AIM button |
 
 ## Run locally
 
@@ -73,7 +76,7 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 
 The WebSocket protocol keeps one shared in-memory world. Vehicle drops, parked vehicles and the connected-player state are recreated as players join or leave.
 
-Static text files are cached in memory and can be served as gzip or Brotli, with ETags for browser cache revalidation. The shared world is process-local, so it resets if the Render service restarts or if it is scaled to more than one instance.
+The browser client loads directly from the server's `public` directory. The shared world is process-local, so it resets if the Render service restarts or if it is scaled to more than one instance.
 
 ### Environment variables
 
