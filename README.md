@@ -106,6 +106,8 @@ Render deploys this service from GitHub; you do not upload the ZIP or files dire
 
 This must be a **Web Service**, not a Static Site: the Node.js server handles multiplayer connections over WebSockets. Both `render.yaml` files already define the service settings and `MAX_PLAYERS`, so you can also deploy the repository through Render's **Blueprint** flow. Use the root `render.yaml` for repository-root Blueprint setup or `server/render.yaml` when the server directory is being used as the Blueprint context.
 
+The manual setup above uses `npm ci` to install the versions pinned in `server/package-lock.json`. The current Blueprint manifests use `npm install` as their build command.
+
 ### Optional: TURN relay for voice
 
 Some mobile networks may need a TURN relay for voice connections. Add `TURN_URL`, `TURN_USER`, and `TURN_PASS` as environment variables in the Render service, using the values supplied by your TURN provider.
