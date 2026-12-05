@@ -4,7 +4,9 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 
 ## Features
 
-- Local and shared multiplayer play in the browser
+- Local solo play and room-based shared multiplayer play in the browser
+- Private lobby codes for friends, with a public room when no code is supplied
+- Room-isolated players, chat, vehicles, parked-vehicle state and WebRTC voice sessions
 - Shared world with up to 16 players by default
 - Cars, aircraft, boats, bicycles and other drivable vehicles
 - Expanded aircraft roster, including bush, racing, aerobatic and touring aircraft
@@ -12,10 +14,12 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Shared dropped vehicles and parked-vehicle state
 - Proximity chat, optional global chat and WebRTC voice chat
 - Foot weapons, ammunition, shared shots and explosions
+- Jobs and missions with in-game progress tracking
+- Character randomising and customisation
 - Responsive touch layout with left/right-handed vehicle steering controls
 - Optional TURN fallback for strict networks
 - Dynamic game time and streamed ambient traffic and pedestrians
-- Character customization, jobs, interactable world objects and a map
+- Interactable world objects, a full map and saved game support
 - Touch controls and keyboard/mouse controls
 - Customisable touch controls, including left-handed layout and movable control sections
 - Run-lock, aim reticle and ADS-style aiming on compatible mobile controls
@@ -70,10 +74,18 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | Endpoint | Purpose |
 | --- | --- |
 | `/` | Serves `server/public/index.html` |
-| `/health` | Returns server health and the current player count as JSON |
+| `/health` | Returns server health, total players and per-room player counts as JSON |
 | `/ws` | Multiplayer state, chat, seats, weapons, vehicle updates and WebRTC signalling |
 
-The WebSocket protocol keeps one shared in-memory world. Vehicle drops, parked vehicles and the connected-player state are recreated as players join or leave.
+The WebSocket protocol keeps separate in-memory worlds for each lobby code. Blank or missing room codes use `public`. Players can only see and interact with multiplayer state in their own room.
+
+From the start screen, choose **PLAY LOCAL** for solo play or **PLAY ONLINE**, then enter a name and an optional lobby code. Friends enter the exact same lobby code and can use separate servers by setting the **Server** field to the matching WebSocket host.
+
+`/health` includes a `rooms` object whose keys are room codes and whose values are connected-player counts. For example:
+
+```json
+{"ok":true,"players":3,"rooms":{"public":1,"friends":2}}
+```
 
 The browser client loads directly from the server's `public` directory. The shared world is process-local, so it resets if the Render service restarts or if it is scaled to more than one instance.
 
