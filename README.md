@@ -8,7 +8,9 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Private lobby codes for friends, with a public room when no code is supplied
 - Room-isolated players, chat, vehicles, parked-vehicle state and WebRTC voice sessions
 - Shared world with up to 16 players by default
-- Cars, aircraft, boats, bicycles and other drivable vehicles
+- Cars, motorcycles, scooters, bicycles, aircraft, boats and other drivable vehicles
+- Multiplayer seat support for sports and luxury cars, including Lambo, Ferrari, Bugatti, Rolls-Royce, Audi and Bullet-class vehicles
+- Multiplayer seat support for Apache, Ninja and scooter vehicles
 - Expanded aircraft roster, including bush, racing, aerobatic and touring aircraft
 - Ride-along seats for vehicles
 - Shared dropped vehicles and parked-vehicle state

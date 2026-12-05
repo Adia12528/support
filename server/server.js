@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL, username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' });
 // seats per vehicle type (must match src/seats.js)
-const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, wagon: 4, minivan: 6, hotrod: 2, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2, plane: 4, jet: 2, biplane: 2, heli: 4, airliner: 40, trainer: 2, bush: 2, racer: 2, aerobat: 2, tourer: 2 };
+const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch: 4, limo: 8, jeep: 4, suv: 4, pickup: 4, wagon: 4, minivan: 6, hotrod: 2, lambo: 2, ferrari: 2, bugatti: 2, rolls: 4, audi: 4, bullet: 2, apache: 2, ninja: 2, scooter: 2, ambulance: 4, truck: 2, bus: 24, monster: 2, tractor: 2, rickshaw: 3, motorbike: 2, bicycle: 1, speedboat: 4, jetski: 2, plane: 4, jet: 2, biplane: 2, heli: 4, airliner: 40, trainer: 2, bush: 2, racer: 2, aerobat: 2, tourer: 2 };
 const CHAT_RANGE = 90, T0 = Date.now();
 const hoursNow = () => (9.7 + (Date.now() - T0) / 1000 / 100) % 24; // 1 game hour = 100 s, same as the client
 
