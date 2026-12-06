@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -22,8 +23,18 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,17 +42,27 @@ public class MainActivity extends Activity {
 
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String ENTRY_URL = "https://" + ASSET_HOST + "/index.html";
+    private static final String REMOTE_BASE_URL = "https://support-d5wj.onrender.com";
+    private static final String PREFS_NAME = "sunport_ota";
+    private static final String KEY_OTA_VERSION = "ota_version";
     private static final int REQ_AUDIO_PERMISSION = 1001;
 
     private WebView webView;
     private PermissionRequest pendingPermissionRequest;
     private long lastBackPressMs = 0L;
+    private File otaIndexFile;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        File otaDir = new File(getFilesDir(), "www");
+        if (!otaDir.exists()) {
+            otaDir.mkdirs();
+        }
+        otaIndexFile = new File(otaDir, "index.html");
 
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF0B1220);
@@ -60,6 +81,13 @@ public class MainActivity extends Activity {
         ws.setSupportZoom(false);
         ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
+        ws.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            ws.setOffscreenPreRaster(true);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -69,6 +97,13 @@ public class MainActivity extends Activity {
                     String path = uri.getPath();
                     if (path == null || path.equals("/") || path.isEmpty()) {
                         path = "/index.html";
+                    }
+                    if ("/index.html".equals(path) && otaIndexFile != null && otaIndexFile.exists() && otaIndexFile.length() > 1024) {
+                        try {
+                            return new WebResourceResponse("text/html", "UTF-8", new FileInputStream(otaIndexFile));
+                        } catch (IOException ignored) {
+                            // Fall back to bundled asset
+                        }
                     }
                     String assetPath = "www" + path;
                     try {
@@ -107,6 +142,106 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(ENTRY_URL);
+        }
+
+        checkForWebUpdate();
+    }
+
+    private void checkForWebUpdate() {
+        new Thread(() -> {
+            try {
+                String currentVersion = getCurrentVersion();
+                String versionJson = httpGetString(REMOTE_BASE_URL + "/version.json", 5000);
+                if (versionJson == null || versionJson.isEmpty()) return;
+
+                JSONObject meta = new JSONObject(versionJson);
+                String remoteVersion = meta.optString("v", "");
+                if (remoteVersion.isEmpty() || remoteVersion.equals(currentVersion)) return;
+
+                byte[] newHtml = httpGetBytes(REMOTE_BASE_URL + "/index.html", 15000);
+                if (newHtml == null || newHtml.length < 1024) return;
+                String tail = new String(newHtml, Math.max(0, newHtml.length - 512), Math.min(512, newHtml.length), StandardCharsets.UTF_8);
+                if (!tail.contains("</html>") && !tail.contains("</HTML>")) return;
+
+                File tmp = new File(otaIndexFile.getParentFile(), "index.html.tmp");
+                try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                    fos.write(newHtml);
+                }
+                if (otaIndexFile.exists()) {
+                    otaIndexFile.delete();
+                }
+                if (!tmp.renameTo(otaIndexFile)) return;
+
+                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                prefs.edit().putString(KEY_OTA_VERSION, remoteVersion).apply();
+
+                runOnUiThread(() -> {
+                    if (webView == null) return;
+                    webView.evaluateJavascript(
+                        "(function(){var t=document.getElementById('title');return !!(t&&getComputedStyle(t).display!=='none');})()",
+                        val -> {
+                            if ("true".equals(val)) {
+                                Toast.makeText(MainActivity.this, "Sunport updated! Loading latest version…", Toast.LENGTH_SHORT).show();
+                                webView.reload();
+                            } else {
+                                Toast.makeText(MainActivity.this, "Update ready — will apply on next launch", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    );
+                });
+            } catch (Exception ignored) {
+                // Offline or server waking up — bundled/cached game works normally
+            }
+        }).start();
+    }
+
+    private String getCurrentVersion() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (otaIndexFile != null && otaIndexFile.exists()) {
+            String saved = prefs.getString(KEY_OTA_VERSION, "");
+            if (!saved.isEmpty()) return saved;
+        }
+        try (InputStream is = getAssets().open("www/index.html")) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) {
+                md.update(buf, 0, n);
+            }
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8 && i < digest.length; i++) {
+                sb.append(String.format("%02x", digest[i]));
+            }
+            return sb.toString();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    private String httpGetString(String urlStr, int timeoutMs) throws IOException {
+        byte[] bytes = httpGetBytes(urlStr, timeoutMs);
+        return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private byte[] httpGetBytes(String urlStr, int timeoutMs) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+        conn.setConnectTimeout(timeoutMs);
+        conn.setReadTimeout(timeoutMs);
+        conn.setUseCaches(false);
+        conn.setRequestProperty("Cache-Control", "no-cache");
+        try {
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
+            try (InputStream is = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+                return out.toByteArray();
+            }
+        } finally {
+            conn.disconnect();
         }
     }
 
@@ -151,6 +286,7 @@ public class MainActivity extends Activity {
         if (path.endsWith(".json")) return "application/json";
         if (path.endsWith(".png")) return "image/png";
         if (path.endsWith(".svg")) return "image/svg+xml";
+        if (path.endsWith(".woff2")) return "font/woff2";
         if (path.endsWith(".ico")) return "image/x-icon";
         return "application/octet-stream";
     }

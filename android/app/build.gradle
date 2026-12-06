@@ -28,6 +28,7 @@ android {
 
 tasks.register('syncWebAssets', Copy) {
     from '../../server/public'
+    exclude 'sunport.apk'
     into 'src/main/assets/www'
 }
 

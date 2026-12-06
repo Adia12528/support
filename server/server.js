@@ -2,6 +2,7 @@
 // Serves public/index.html (the game) and a WebSocket at /ws that relays: player state, proximity chat,
 // ride-along seats and WebRTC signalling (voice is peer-to-peer; the server never touches audio).
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,10 +17,17 @@ const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch:
 const CHAT_RANGE = 90, T0 = Date.now();
 const hoursNow = () => (9.7 + (Date.now() - T0) / 1000 / 100) % 24; // 1 game hour = 100 s, same as the client
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.apk': 'application/vnd.android.package-archive' };
+const INDEX_PATH = path.join(ROOT, 'index.html');
+let indexMeta = { v: '0', size: 0 };
+try {
+  const buf = fs.readFileSync(INDEX_PATH);
+  indexMeta = { v: crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16), size: buf.length };
+} catch { /* ignore if missing */ }
 const server = http.createServer((req, res) => {
   const u = (req.url || '/').split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, players: players.size, rooms: roomCounts() })); return; }
+  if (u === '/version.json') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache, no-store' }); res.end(JSON.stringify(indexMeta)); return; }
   const f = path.join(ROOT, u === '/' ? 'index.html' : path.normalize(u).replace(/^(\.\.[/\\])+/, ''));
   if (!f.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
   fs.readFile(f, (err, data) => {
@@ -63,7 +71,7 @@ wss.on('connection', (ws) => {
         bcast({ t: 'join', id: p.id, name: p.name, look: p.look }, p); break;
       }
       case 's': { // state: x,y,z,yaw,m(ode),sp, sw(im), g(round), vy, ch(ute), vt(vehicle type), vc(colour), pi(tch), ro(ll), st(eer), vf(wheel speed), lk(look yaw)
-        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), gn: Math.max(0, Math.min(4, num(s.gn, 0) | 0)), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0, bs: s.bs ? 1 : 0, br: s.br ? 1 : 0, hb: s.hb ? 1 : 0, sr: s.sr ? 1 : 0 };
+        if (!p.joined || !m.s) return; const s = m.s; p.s = { x: num(s.x), y: num(s.y), z: num(s.z), yaw: num(s.yaw), m: clean(s.m, 4), sp: num(s.sp), sw: s.sw ? 1 : 0, g: s.g ? 1 : 0, vy: num(s.vy), ch: s.ch ? 1 : 0, vt: clean(s.vt, 12), at: clean(s.at, 12), q: Array.isArray(s.q) ? s.q.slice(0, 4).map(num) : null, vc: num(s.vc), pi: num(s.pi), ro: num(s.ro), st: num(s.st), vf: num(s.vf), lk: num(s.lk), ins: clean(s.ins, 12), ho: s.ho ? 1 : 0, au: num(s.au), gn: Math.max(0, Math.min(4, num(s.gn, 0) | 0)), hr: num(s.hr, 1), bn: s.bn ? 1 : 0, dd: s.dd ? 1 : 0, bs: s.bs ? 1 : 0, br: s.br ? 1 : 0, hb: s.hb ? 1 : 0, sr: s.sr ? 1 : 0, th: num(s.th), ab: s.ab ? 1 : 0 };
         if (p.ride) { const h = players.get(p.ride.host); if (!h || !h.s || !hostKey(h)) unseat(p); }
         if (!hostKey(p)) ejectPassengers(p); else if (p.hostVeh && p.hostVeh !== hostKey(p)) ejectPassengers(p);
         p.hostVeh = hostKey(p) || '';
