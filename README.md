@@ -31,7 +31,25 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 
 ## Play
 
-[Play Sunport on Render](https://support-d5wj.onrender.com)
+- **Web:** [Play Sunport on Render](https://support-d5wj.onrender.com)
+- **Android App:** [Download Sunport APK](https://support-d5wj.onrender.com/sunport.apk) (or [`server/public/sunport.apk`](server/public/sunport.apk))
+
+### Install on Android (Cloud / Direct Download)
+
+1. Open [https://support-d5wj.onrender.com/sunport.apk](https://support-d5wj.onrender.com/sunport.apk) on your Android phone (or download `server/public/sunport.apk` from GitHub).
+2. Tap **Download**, open the `.apk` file, and allow **"Install unknown apps"** when prompted.
+3. Launch **Sunport** — choose **PLAY LOCAL** for solo play or **PLAY ONLINE** (defaults to `wss://support-d5wj.onrender.com/ws`, or enter your own server URL).
+
+### Build the Android App from Source
+
+Requirements: JDK 17, Android SDK (`platforms;android-34`), and Gradle 8.8+.
+
+```powershell
+cd android
+gradle assembleDebug
+```
+
+The build automatically syncs `server/public/` into `android/app/src/main/assets/www/` and outputs `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Controls
 
@@ -62,15 +80,22 @@ Open `http://localhost:3000`. Check `http://localhost:3000/health` for server st
 ### Project layout
 
 ```text
+android/             Native Android WebView wrapper (com.sunport.game)
+  app/
+    build.gradle     Syncs server/public/ into assets and builds the APK
+    src/main/
+      AndroidManifest.xml
+      java/com/sunport/game/MainActivity.java
 server/
   server.js          Node.js HTTP and WebSocket server
   package.json       Server dependencies and start script
   package-lock.json  Locked Node.js dependencies
   public/
     index.html       Sunport browser game
+    sunport.apk      Prebuilt Android APK served at /sunport.apk
 render.yaml          Render Blueprint for the repository root
 server/render.yaml   Render Blueprint for deployments rooted at server/
-.gitignore           Ignores server/node_modules/
+.gitignore           Ignores node_modules and Android build outputs
 ```
 
 The browser game connects to the WebSocket endpoint at `/ws`. The server also exposes:
@@ -78,6 +103,7 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | Endpoint | Purpose |
 | --- | --- |
 | `/` | Serves `server/public/index.html` |
+| `/sunport.apk` | Downloads the Android APK (`server/public/sunport.apk`) |
 | `/health` | Returns server health, total players and per-room player counts as JSON |
 | `/ws` | Multiplayer state, chat, seats, weapons, vehicle updates and WebRTC signalling |
 

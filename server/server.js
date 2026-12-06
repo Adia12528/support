@@ -16,7 +16,7 @@ const SEATS = { sedan: 4, taxi: 4, cop: 4, sport: 2, super: 2, muscle: 4, hatch:
 const CHAT_RANGE = 90, T0 = Date.now();
 const hoursNow = () => (9.7 + (Date.now() - T0) / 1000 / 100) % 24; // 1 game hour = 100 s, same as the client
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive' };
 const server = http.createServer((req, res) => {
   const u = (req.url || '/').split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, players: players.size, rooms: roomCounts() })); return; }
@@ -24,7 +24,10 @@ const server = http.createServer((req, res) => {
   if (!f.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
   fs.readFile(f, (err, data) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found. Put the built game at server/public/index.html'); return; }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); res.end(data);
+    const ext = path.extname(f);
+    const headers = { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': 'no-cache' };
+    if (ext === '.apk') headers['content-disposition'] = 'attachment; filename="sunport.apk"';
+    res.writeHead(200, headers); res.end(data);
   });
 });
 
