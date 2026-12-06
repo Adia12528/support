@@ -26,6 +26,8 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Customisable touch controls, including left-handed layout and movable control sections
 - Run-lock, aim reticle and ADS-style aiming on compatible mobile controls
 - Adjustable minimap size and narrower vehicle steering controls
+- Start-screen setup wizard for game mode, character, server and lobby selection
+- Animated neon nightlife/club visual effects
 
 ## Play
 
