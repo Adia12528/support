@@ -24,7 +24,9 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Interactable world objects, a full map and saved game support
 - Touch controls and keyboard/mouse controls
 - Customisable touch controls, including left-handed layout and movable control sections
-- Run-lock, aim reticle and ADS-style aiming on compatible mobile controls
+- Run-lock, aim reticle, ADS-style zoom aiming (right-click / `AIM`), and mouse-click shooting
+- Fullscreen landscape mode with automatic orientation lock and rotation prompt on mobile/Android
+- Live FPS meter, driver/occupant rendering in vehicles, and balanced police response caps
 - Adjustable minimap size and narrower vehicle steering controls
 - Start-screen setup wizard for game mode, character, server and lobby selection
 - Animated neon nightlife/club visual effects
@@ -60,12 +62,13 @@ The build automatically syncs `server/public/` into `android/app/src/main/assets
 | Action | Keyboard/mouse | Touch |
 | --- | --- | --- |
 | Move | `W` / `A` / `S` / `D` | Left side |
-| Look | Drag mouse | Right side |
+| Look | Move / drag mouse | Right side |
 | Interact | `E` | On-screen controls |
 | Jump / handbrake | `Space` | On-screen controls |
 | Run / boost | `Shift` | On-screen controls |
-| Punch / fire | `F` | On-screen controls |
-| Switch weapon | Mouse wheel | GUN button |
+| Aim / zoom | Right click | `AIM` button |
+| Punch / fire | Left click or `F` | `FIRE / HIT` button |
+| Switch weapon | Mouse wheel | `GUN` button |
 | Map | `M` | On-screen controls |
 | Camera | `V` | On-screen controls |
 
@@ -162,4 +165,4 @@ Some mobile networks may need a TURN relay for voice connections. Add `TURN_URL`
 
 ### Updating the game
 
-Replace `server/public/index.html` in GitHub and commit the change. Render will redeploy the service from the updated repository.
+Replace `server/public/index.html` in GitHub and commit the change. Render will redeploy the service from the updated repository, and the Android app will automatically pull the latest web bundle over-the-air via `/version.json`. To refresh the standalone APK as well, run `gradle assembleDebug` inside `android/` and copy `android/app/build/outputs/apk/debug/app-debug.apk` to `server/public/sunport.apk`.

@@ -69,7 +69,6 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF0B1220);
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void setLandscape() {
