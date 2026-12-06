@@ -28,6 +28,10 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Adjustable minimap size and narrower vehicle steering controls
 - Start-screen setup wizard for game mode, character, server and lobby selection
 - Animated neon nightlife/club visual effects
+- Realistic PBR rendering (`MeshPhysicalMaterial` / `MeshStandardMaterial`) with sky/horizon environment reflections (`PMREMGenerator`), `ACESFilmicToneMapping`, and `2048x2048` soft shadows
+- Glossy clearcoat vehicle paint, reflective tinted glass, aerospace metallic aircraft, natural character shading, reflective building windows, wet-puddle asphalt roads, and concrete bridge piers
+- Bundled offline fonts and game assets for instant loading in both the browser and the Android app
+- Native Android app (`android/`) with Over-The-Air (OTA) auto-updates via `/version.json` whenever Render / Git is updated
 
 ## Play
 
@@ -92,6 +96,7 @@ server/
   package-lock.json  Locked Node.js dependencies
   public/
     index.html       Sunport browser game
+    fonts/           Bundled offline Chakra Petch & Inter fonts
     sunport.apk      Prebuilt Android APK served at /sunport.apk
 render.yaml          Render Blueprint for the repository root
 server/render.yaml   Render Blueprint for deployments rooted at server/
@@ -104,6 +109,7 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | --- | --- |
 | `/` | Serves `server/public/index.html` |
 | `/sunport.apk` | Downloads the Android APK (`server/public/sunport.apk`) |
+| `/version.json` | Returns the current `index.html` SHA-256 version hash for Android OTA auto-updates |
 | `/health` | Returns server health, total players and per-room player counts as JSON |
 | `/ws` | Multiplayer state, chat, seats, weapons, vehicle updates and WebRTC signalling |
 
