@@ -22,6 +22,8 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Optional TURN fallback for strict networks
 - Dynamic game time and streamed ambient traffic and pedestrians
 - Interactable world objects, a full map and saved game support
+- Expanded ocean islands and bridges: **Aetheris 2100** connected via **Neon Span North** and **Neon Span South** bridges, plus **Kora Island**, **Tamar Atoll**, **Oru Island**, and **Maru Islet**
+- Player housing (**Your Home** with **Pixel** home bot), **Neon Garage (Repairs)** with **Mechanic Dev**, and coastal cottages & skippers (**Bubbles' Cottage**, **Captain Crumb's Cabin**, **Capt. Rohan**, **Skipper Zoya**)
 - Touch controls and keyboard/mouse controls
 - Customisable touch controls, including left-handed layout and movable control sections
 - Run-lock, aim reticle, ADS-style zoom aiming (right-click / `AIM`), and mouse-click shooting
