@@ -22,12 +22,12 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Optional TURN fallback for strict networks
 - Dynamic game time and streamed ambient traffic and pedestrians
 - Interactable world objects, a full map and saved game support
-- Expanded ocean islands and bridges: **Aetheris 2100** connected via **Neon Span North** and **Neon Span South** bridges, plus **Kora Island**, **Tamar Atoll**, **Oru Island**, and **Maru Islet**
-- Player housing (**Your Home** with **Pixel** home bot), **Neon Garage (Repairs)** with **Mechanic Dev**, and coastal cottages & skippers (**Bubbles' Cottage**, **Captain Crumb's Cabin**, **Capt. Rohan**, **Skipper Zoya**)
+- Expanded ocean islands and bridges: **Aetheris 2100** connected via **Neon Span North** and **Neon Span South** bridges, **Palm Bay (Neon Coast)** (with **Palm Bay Marina**, **Palm Bay Garage (Repairs)**, and **Bank Teller**), plus **Kora Island**, **Tamar Atoll**, **Oru Island**, and **Maru Islet**
+- Player housing (**Your Home** with **Pixel** home bot), **Neon Garage (Repairs)** with **Mechanic Dev**, and coastal cottages & characters (**Bubbles' Cottage**, **Captain Crumb's Cabin**, **Capt. Rohan**, **Skipper Zoya**, **Marisol**, **Dex**)
 - Touch controls and keyboard/mouse controls
 - Customisable touch controls, including left-handed layout and movable control sections
 - Run-lock, aim reticle, ADS-style zoom aiming (right-click / `AIM`), and mouse-click shooting
-- Fullscreen landscape mode with automatic orientation lock and rotation prompt on mobile/Android
+- Fullscreen landscape mode with automatic orientation lock, rotation prompt, and responsive landscape/portrait HUD scaling (`orientationchange` / `fullscreenchange` viewport sync) on mobile/Android
 - Live FPS meter, driver/occupant rendering in vehicles, and balanced police response caps
 - Adjustable minimap size and narrower vehicle steering controls
 - Start-screen setup wizard for game mode, character, server and lobby selection
@@ -35,7 +35,7 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Realistic PBR rendering (`MeshPhysicalMaterial` / `MeshStandardMaterial`) with sky/horizon environment reflections (`PMREMGenerator`), `ACESFilmicToneMapping`, and `2048x2048` soft shadows
 - Glossy clearcoat vehicle paint, reflective tinted glass, aerospace metallic aircraft, natural character shading, reflective building windows, wet-puddle asphalt roads, and concrete bridge piers
 - Bundled offline fonts and game assets for instant loading in both the browser and the Android app
-- Native Android app (`android/`) with Over-The-Air (OTA) auto-updates via `/version.json` whenever Render / Git is updated
+- Native Android app (`android/`) with Over-The-Air (OTA) auto-updates via `/version.json` on launch and a manual **Check for update** option in the Pause → Game settings menu (for both the Android app and web)
 
 ## Play
 
@@ -70,6 +70,7 @@ The build automatically syncs `server/public/` into `android/app/src/main/assets
 | Run / boost | `Shift` | On-screen controls |
 | Aim / zoom | Right click | `AIM` button |
 | Punch / fire | Left click or `F` | `FIRE / HIT` button |
+| Dodge / roll | — | `ROLL` button |
 | Switch weapon | Mouse wheel | `GUN` button |
 | Map | `M` | On-screen controls |
 | Camera | `V` | On-screen controls |

@@ -77,6 +77,17 @@ public class MainActivity extends Activity {
                     applyImmersiveMode();
                 });
             }
+
+            @JavascriptInterface
+            public void checkUpdate() {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Checking for updates…", Toast.LENGTH_SHORT).show());
+                checkForWebUpdate(true);
+            }
+
+            @JavascriptInterface
+            public String getWebVersion() {
+                return getCurrentVersion();
+            }
         }, "AndroidBridge");
         setContentView(webView);
 
@@ -155,24 +166,44 @@ public class MainActivity extends Activity {
             webView.loadUrl(ENTRY_URL);
         }
 
-        checkForWebUpdate();
+        checkForWebUpdate(false);
     }
 
-    private void checkForWebUpdate() {
+    private void checkForWebUpdate(final boolean manual) {
         new Thread(() -> {
             try {
                 String currentVersion = getCurrentVersion();
                 String versionJson = httpGetString(REMOTE_BASE_URL + "/version.json", 5000);
-                if (versionJson == null || versionJson.isEmpty()) return;
+                if (versionJson == null || versionJson.isEmpty()) {
+                    if (manual) {
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Update check failed — server unreachable", Toast.LENGTH_SHORT).show());
+                    }
+                    return;
+                }
 
                 JSONObject meta = new JSONObject(versionJson);
                 String remoteVersion = meta.optString("v", "");
-                if (remoteVersion.isEmpty() || remoteVersion.equals(currentVersion)) return;
+                if (remoteVersion.isEmpty() || remoteVersion.equals(currentVersion)) {
+                    if (manual) {
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Sunport is already up to date (v" + currentVersion + ")", Toast.LENGTH_SHORT).show());
+                    }
+                    return;
+                }
 
                 byte[] newHtml = httpGetBytes(REMOTE_BASE_URL + "/index.html", 15000);
-                if (newHtml == null || newHtml.length < 1024) return;
+                if (newHtml == null || newHtml.length < 1024) {
+                    if (manual) {
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Update download failed — try again", Toast.LENGTH_SHORT).show());
+                    }
+                    return;
+                }
                 String tail = new String(newHtml, Math.max(0, newHtml.length - 512), Math.min(512, newHtml.length), StandardCharsets.UTF_8);
-                if (!tail.contains("</html>") && !tail.contains("</HTML>")) return;
+                if (!tail.contains("</html>") && !tail.contains("</HTML>")) {
+                    if (manual) {
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Update download incomplete — try again", Toast.LENGTH_SHORT).show());
+                    }
+                    return;
+                }
 
                 File tmp = new File(otaIndexFile.getParentFile(), "index.html.tmp");
                 try (FileOutputStream fos = new FileOutputStream(tmp)) {
@@ -188,6 +219,11 @@ public class MainActivity extends Activity {
 
                 runOnUiThread(() -> {
                     if (webView == null) return;
+                    if (manual) {
+                        Toast.makeText(MainActivity.this, "Updated to v" + remoteVersion + "! Reloading…", Toast.LENGTH_SHORT).show();
+                        webView.reload();
+                        return;
+                    }
                     webView.evaluateJavascript(
                         "(function(){var t=document.getElementById('title');return !!(t&&getComputedStyle(t).display!=='none');})()",
                         val -> {
@@ -201,7 +237,9 @@ public class MainActivity extends Activity {
                     );
                 });
             } catch (Exception ignored) {
-                // Offline or server waking up — bundled/cached game works normally
+                if (manual) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Update check failed — check internet connection", Toast.LENGTH_SHORT).show());
+                }
             }
         }).start();
     }
