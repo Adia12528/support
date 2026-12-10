@@ -1,7 +1,9 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
+    "java.jdt.ls.java.home": "C:\\Program Files\\Microsoft\\jdk-17.0.21.21-hotspot",
     "java.import.gradle.wrapper.enabled": true,
     "java.import.gradle.version": "8.8",
+    "java.import.gradle.home": "C:\\Users\\USER\\.gradle\\wrapper\\dists\\gradle-8.8-all\\6gdy1pgp427xkqcjbxw3ylt6h\\gradle-8.8",
     "java.import.gradle.java.home": "C:\\Program Files\\Microsoft\\jdk-17.0.21.21-hotspot",
     "java.configuration.runtimes": [
         {
