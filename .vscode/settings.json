@@ -1,3 +1,13 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.import.gradle.wrapper.enabled": true,
+    "java.import.gradle.version": "8.8",
+    "java.import.gradle.java.home": "C:\\Program Files\\Microsoft\\jdk-17.0.21.21-hotspot",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-17",
+            "path": "C:\\Program Files\\Microsoft\\jdk-17.0.21.21-hotspot",
+            "default": true
+        }
+    ]
 }
