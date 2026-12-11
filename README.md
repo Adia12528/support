@@ -29,6 +29,7 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Run-lock, aim reticle, ADS-style zoom aiming (right-click / `AIM`), and mouse-click shooting
 - Fullscreen landscape mode with top-bar fullscreen/orientation toggle, automatic orientation lock, rotation prompt, and responsive landscape/portrait HUD scaling (`orientationchange` / `fullscreenchange` viewport sync) on mobile/Android
 - Sandbox quick actions: vehicle spawner (sports car, supercar, jeep, monster truck, hot rod, bus, motorbike, speedboat, jet ski, patrol car), health restore, invincibility toggle, super sprint, max ammo, wanted-level controls, and time/weather toggles
+- In-vehicle radio stations: **Sunport Lo-Fi 88.1**, **Neon 88 FM**, **Desi Beats 94.3**, **Road Rock 101**, and **Sunport News 99.9**
 - Live FPS meter, driver/occupant rendering in vehicles, and balanced police response caps
 - Adjustable minimap size and narrower vehicle steering controls
 - Start-screen setup wizard for game mode, character, server and lobby selection
@@ -55,7 +56,7 @@ Requirements: JDK 17, Android SDK (`platforms;android-34`), and Gradle 8.8+.
 
 ```powershell
 cd android
-gradle assembleDebug
+.\gradlew.bat assembleDebug
 ```
 
 The build automatically syncs `server/public/` into `android/app/src/main/assets/www/` and outputs `android/app/build/outputs/apk/debug/app-debug.apk`.
@@ -103,6 +104,7 @@ server/
   package-lock.json  Locked Node.js dependencies
   public/
     index.html       Sunport browser game
+    privacy.html     Privacy policy page (/privacy.html)
     fonts/           Bundled offline Chakra Petch & Inter fonts
     sunport.apk      Prebuilt Android APK served at /sunport.apk
 render.yaml          Render Blueprint for the repository root
@@ -115,6 +117,7 @@ The browser game connects to the WebSocket endpoint at `/ws`. The server also ex
 | Endpoint | Purpose |
 | --- | --- |
 | `/` | Serves `server/public/index.html` |
+| `/privacy.html` | Serves the Privacy Policy ([`server/public/privacy.html`](server/public/privacy.html)) |
 | `/sunport.apk` | Downloads the Android APK (`server/public/sunport.apk`) |
 | `/version.json` | Returns the current `index.html` SHA-256 version hash for Android OTA auto-updates |
 | `/health` | Returns server health, total players and per-room player counts as JSON |
