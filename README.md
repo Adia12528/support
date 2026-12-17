@@ -13,7 +13,8 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Multiplayer seat support for Apache, Ninja and scooter vehicles
 - Expanded aircraft roster, including bush, racing, aerobatic and touring aircraft
 - Ride-along seats for vehicles
-- Shared dropped vehicles and parked-vehicle state
+- Shared dropped vehicles, parked-vehicle state, and live per-room **Richest** leaderboard (updated every 8s)
+- Vehicle tyre damage & blowouts from gunfire
 - Proximity chat, optional global chat and WebRTC voice chat
 - Foot weapons, ammunition, shared shots and explosions
 - Jobs and missions with in-game progress tracking
@@ -30,7 +31,7 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 - Fullscreen landscape mode with top-bar fullscreen/orientation toggle, automatic orientation lock, rotation prompt, and responsive landscape/portrait HUD scaling (`orientationchange` / `fullscreenchange` viewport sync) on mobile/Android
 - Sandbox quick actions: vehicle spawner (sports car, supercar, jeep, monster truck, hot rod, bus, motorbike, speedboat, jet ski, patrol car), health restore, invincibility toggle, super sprint, max ammo, wanted-level controls, and time/weather toggles
 - In-vehicle radio stations: **Sunport Lo-Fi 88.1**, **Neon 88 FM**, **Desi Beats 94.3**, **Road Rock 101**, and **Sunport News 99.9**
-- Live FPS meter, adaptive pixel-ratio resolution scaling, driver/occupant rendering in vehicles, and balanced police response caps
+- Live FPS meter, built-in performance diagnostics report, adaptive pixel-ratio resolution scaling, driver/occupant rendering in vehicles, and balanced police response caps
 - Adjustable minimap size and narrower vehicle steering controls
 - Start-screen setup wizard for game mode, character, server and lobby selection
 - Animated neon nightlife/club visual effects

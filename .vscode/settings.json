@@ -1,5 +1,6 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
+    "java.errors.incompleteClasspath.severity": "ignore",
     "java.jdt.ls.java.home": "C:\\Program Files\\Microsoft\\jdk-17.0.21.21-hotspot",
     "java.import.gradle.wrapper.enabled": true,
     "java.import.gradle.version": "8.8",

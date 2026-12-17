@@ -58,6 +58,16 @@ function unseat(p, notify = true) {
 }
 function ejectPassengers(h) { for (const q of players.values()) if (q.ride && q.ride.host === h.id) unseat(q); }
 
+// live leaderboard: richest players per room, pushed every 8 s (in-memory; resets when the server restarts)
+setInterval(() => {
+  const rooms = new Map();
+  for (const q of players.values()) if (q.joined && q.money != null) { let l = rooms.get(q.room); if (!l) rooms.set(q.room, (l = [])); l.push(q); }
+  for (const [room, l] of rooms) {
+    l.sort((x, y) => y.money - x.money);
+    bcast({ t: 'lb', a: l.slice(0, 8).map((q) => [q.id, q.name, q.money]) }, null, room);
+  }
+}, 8000);
+
 wss.on('connection', (ws) => {
   if (players.size >= MAX) { ws.send(JSON.stringify({ t: 'err', m: 'Server is full (' + MAX + ' players). Try again in a moment.' })); ws.close(); return; }
   const p = { id: nextId++, ws, room: 'public', name: 'Player', look: null, s: null, ride: null, joined: false, lastChat: 0, alive: true, hostVeh: '' };
@@ -108,7 +118,8 @@ wss.on('connection', (ws) => {
       case 'boom': { if (!p.joined) return; bcast({ t: 'boom', x: num(m.x), y: num(m.y), z: num(m.z), vt: clean(m.vt, 12) }, p); break; }
       case 'park': { if (!p.joined) return; const k = Math.floor(num(m.k, -1)); if (k >= 0 && k < 5000) { world(p.room).taken.add(k); bcast({ t: 'park', k }, p); } break; }
       case 'sig': { const q = players.get(+m.to); if (q && p.joined && q.room === p.room) send(q, { t: 'sig', from: p.id, d: m.d }); break; }
-      case 'ping': send(p, { t: 'pong', c: m.c }); break;
+      case 'ping': send(p, { t: 'pong', c: m.c, ts: num(m.ts) }); break;
+      case 'score': { if (!p.joined) return; p.money = Math.max(0, Math.min(1e9, Math.round(num(m.money)))); p.best = Math.max(p.best || 0, p.money); break; }
     }
   });
   const gone = () => { if (!players.has(p.id)) return; ejectPassengers(p); unseat(p, false); players.delete(p.id); bcast({ t: 'leave', id: p.id }, null, p.room); if (!players.size) worlds.clear(); else if (![...players.values()].some((q) => q.room === p.room)) worlds.delete(p.room); };
