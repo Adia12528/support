@@ -42,14 +42,14 @@ Sunport is the server for the browser-based **Open World** sandbox. The Node.js 
 
 ## Play
 
-- **Web:** [Play Sunport on Render](https://support-d5wj.onrender.com)
-- **Android App:** [Download Sunport APK](https://support-d5wj.onrender.com/sunport.apk) (or [`server/public/sunport.apk`](server/public/sunport.apk))
+- **Web:** [Play Sunport (Oracle Cloud 24/7)](https://sunport.137-23-38-208.sslip.io) ([Render mirror](https://support-d5wj.onrender.com))
+- **Android App:** [Download Sunport APK](https://sunport.137-23-38-208.sslip.io/sunport.apk) (or [`server/public/sunport.apk`](server/public/sunport.apk))
 
 ### Install on Android (Cloud / Direct Download)
 
-1. Open [https://support-d5wj.onrender.com/sunport.apk](https://support-d5wj.onrender.com/sunport.apk) on your Android phone (or download `server/public/sunport.apk` from GitHub).
+1. Open [https://sunport.137-23-38-208.sslip.io/sunport.apk](https://sunport.137-23-38-208.sslip.io/sunport.apk) on your Android phone (or download `server/public/sunport.apk` from GitHub).
 2. Tap **Download**, open the `.apk` file, and allow **"Install unknown apps"** when prompted.
-3. Launch **Sunport** — choose **PLAY LOCAL** for solo play or **PLAY ONLINE** (defaults to `wss://support-d5wj.onrender.com/ws`, or enter your own server URL).
+3. Launch **Sunport** — choose **PLAY LOCAL** for solo play or **PLAY ONLINE** (defaults to `wss://sunport.137-23-38-208.sslip.io/ws`, or enter your own server URL).
 
 ### Build the Android App from Source
 
@@ -134,7 +134,7 @@ From the start screen, choose **PLAY LOCAL** for solo play or **PLAY ONLINE**, t
 {"ok":true,"players":3,"rooms":{"public":1,"friends":2}}
 ```
 
-The browser client loads directly from the server's `public` directory. The shared world is process-local, so it resets if the Render service restarts or if it is scaled to more than one instance.
+The browser client loads directly from the server's `public` directory. The shared world is process-local, so it resets if the server restarts or if it is scaled to more than one instance.
 
 ### Environment variables
 
@@ -146,7 +146,19 @@ The browser client loads directly from the server's `public` directory. The shar
 | `TURN_USER` | — | TURN relay username |
 | `TURN_PASS` | — | TURN relay credential |
 
-## Deploy to Render
+## Deploy to Oracle Cloud (Primary 24/7 Host)
+
+The primary server runs 24/7 on an Oracle Cloud Ubuntu VM (`137.23.38.208`) at **https://sunport.137-23-38-208.sslip.io** with zero cold starts:
+
+- **Service:** `systemd` unit `sunport.service` running `/home/ubuntu/sunport/server/server.js` (`PORT=3000`, `MAX_PLAYERS=16`, `--max-old-space-size=384`) with a 2 GB `/swapfile`.
+- **HTTPS & `wss://`:** Nginx site `/etc/nginx/sites-available/sunport` proxies HTTP and WebSocket `/ws` traffic to `127.0.0.1:3000` with a Let's Encrypt certificate managed by Certbot.
+- **Updating Oracle after pushing to GitHub:**
+
+```bash
+cd /home/ubuntu/sunport && git pull && sudo systemctl restart sunport
+```
+
+## Deploy to Render (Mirror)
 
 Render deploys this service from GitHub; you do not upload the ZIP or files directly to Render.
 
@@ -173,4 +185,4 @@ Some mobile networks may need a TURN relay for voice connections. Add `TURN_URL`
 
 ### Updating the game
 
-Replace `server/public/index.html` in GitHub and commit the change. Render will redeploy the service from the updated repository, and the Android app will automatically pull the latest web bundle over-the-air via `/version.json`. To refresh the standalone APK as well, run `gradle assembleDebug` inside `android/` and copy `android/app/build/outputs/apk/debug/app-debug.apk` to `server/public/sunport.apk`.
+Replace `server/public/index.html` in GitHub and commit the change. Pull on the Oracle server (`git pull && sudo systemctl restart sunport`) or let Render redeploy from the updated repository; the Android app will automatically pull the latest web bundle over-the-air via `/version.json`. To refresh the standalone APK as well, run `.\gradlew.bat assembleDebug` inside `android/` and copy `android/app/build/outputs/apk/debug/app-debug.apk` to `server/public/sunport.apk`.

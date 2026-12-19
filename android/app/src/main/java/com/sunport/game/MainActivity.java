@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
 
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String ENTRY_URL = "https://" + ASSET_HOST + "/index.html";
-    private static final String REMOTE_BASE_URL = "https://support-d5wj.onrender.com";
+    private static final String REMOTE_BASE_URL = "https://sunport.137-23-38-208.sslip.io";
     private static final String PREFS_NAME = "sunport_ota";
     private static final String KEY_OTA_VERSION = "ota_version";
     private static final int REQ_AUDIO_PERMISSION = 1001;
